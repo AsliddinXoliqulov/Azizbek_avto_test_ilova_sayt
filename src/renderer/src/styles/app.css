@@ -1153,7 +1153,7 @@ html.web-app #root {
     padding: 14px 16px;
     border: 1px solid var(--stroke-strong);
     border-radius: 14px;
-    background: var(--surface);
+    background: rgb(var(--surface));
     color: var(--text);
     box-shadow: var(--shadow);
     font-size: 13px;
