@@ -12,21 +12,12 @@ import './styles/app.css'
 
 document.documentElement.classList.add('web-app')
 
-// Eski PWA o'rnatmalarining qoldiqlari ilovani doimiy offline ishlatmasligi uchun tozalanadi.
-if ('serviceWorker' in navigator) {
+// Eski PWA o'rnatmalari uchun bir martalik tozalovchi service worker.
+// Cleanup worker o'zini o'chirib, PDD keshlari va eski worker'ni tozalaydi.
+if ('serviceWorker' in navigator && import.meta.env.PROD) {
   window.addEventListener('load', () => {
-    void navigator.serviceWorker.getRegistrations()
-      .then((registrations) => Promise.all(registrations.map((registration) => registration.unregister())))
-      .catch(() => {})
+    navigator.serviceWorker.register('./sw.js').catch(() => {})
   })
-}
-
-if ('caches' in window) {
-  void caches.keys()
-    .then((keys) => Promise.all(keys
-      .filter((key) => key.startsWith('pdd-shell-') || key.startsWith('pdd-images-'))
-      .map((key) => caches.delete(key))))
-    .catch(() => {})
 }
 
 ReactDOM.createRoot(document.getElementById('root')).render(
