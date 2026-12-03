@@ -3,9 +3,7 @@ import FingerprintJS from '@fingerprintjs/fingerprintjs'
 import { supabase } from './supabase'
 import { metaGet, metaSet } from './engine'
 
-// Kompyuter ilovasida 1 soat (sinov qiymati). Telefonda internetsiz ishlash uchun 8 kun.
-// Kod muddati (activation_expires_at) bundan qat'i nazar har doim tekshiriladi.
-export const OFFLINE_GRACE_MS = 8 * 24 * 60 * 60 * 1000
+// Sayt faqat online ishlaydi. Offline holatda aktivatsiya kodi ham berilmaydi.
 
 const MESSAGES = {
   INVALID_CODE: "Kod noto'g'ri. Qaytadan tekshirib kiriting.",
@@ -49,30 +47,15 @@ const numberMeta = (key) => {
   return Number.isFinite(value) && value > 0 ? value : null
 }
 
-function hasCurrentOfflineLease(now = Date.now()) {
-  const checkedAt = numberMeta('last_online_check_at')
-  if (!checkedAt) return false
-  const expiresAt = numberMeta('activation_expires_at')
-  if (expiresAt && now >= expiresAt) return false
-  const lastSeen = numberMeta('last_seen_wallclock_at')
-  if (lastSeen && now < lastSeen) return false // soat orqaga surilgan
-  metaSet('last_seen_wallclock_at', Math.max(now, lastSeen || 0))
-  return now - checkedAt < OFFLINE_GRACE_MS
-}
-
 export function status() {
   const locallyActivated =
     metaGet('activated') === '1' && metaGet('activation_platform') === 'website'
   if (metaGet('activated') === '1' && !locallyActivated) metaSet('activated', '0')
-  const leaseValid = locallyActivated && hasCurrentOfflineLease()
-  const leaseExpired =
-    metaGet('activation_platform') === 'website' &&
-    Boolean(metaGet('activated_at') || metaGet('activation_code')) &&
-    !hasCurrentOfflineLease()
+  const online = typeof navigator !== 'undefined' && navigator.onLine
+  const leaseValid = locallyActivated && online
   if (locallyActivated && !leaseValid) metaSet('activated', '0')
   return {
     activated: leaseValid,
-    leaseExpired,
     reactivationPending: metaGet('activation_recheck_required') === '1',
     lastOnlineCheckAt: numberMeta('last_online_check_at'),
     deviceId: metaGet('device_id'),
@@ -199,7 +182,11 @@ export async function retryDeviceActivation(enteredCode = '') {
 export async function revalidate() {
   try {
     const { data, error } = await supabase.rpc('check_web_device_activation', { p_device_id: await deviceId() })
-    if (error) return status()
+    if (error || typeof navigator === 'undefined' || !navigator.onLine) {
+      await metaSet('activated', '0')
+      await metaSet('activation_recheck_required', '1')
+      return status()
+    }
     if (data?.active !== true) {
       await metaSet('activated', '0')
       await metaSet('activation_recheck_required', '1')
@@ -215,6 +202,8 @@ export async function revalidate() {
     await metaSet('activation_recheck_required', '0')
     return status()
   } catch {
-    return status() // tarmoq yo'q: oflayn ijara muddati ichida ishlashda davom etadi
+    await metaSet('activated', '0')
+    await metaSet('activation_recheck_required', '1')
+    return status()
   }
 }

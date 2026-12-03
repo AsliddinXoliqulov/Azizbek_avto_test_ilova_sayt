@@ -32,12 +32,7 @@ export default function App() {
     setSyncing(true)
     const requireActivationForSync = async () => {
       const status = await window.api.activation.status()
-      if (
-        isWebApp &&
-        status.leaseExpired &&
-        !status.reactivationPending &&
-        navigator.onLine
-      ) {
+      if (isWebApp && status.activated && navigator.onLine) {
         return
       }
       await window.api.activation.requireReactivation()
@@ -89,23 +84,15 @@ export default function App() {
     window.api.settings.get().then((settings) => setLanguage(settings.language))
 
     let checking = false
-    const revalidateIfDue = async (force = false) => {
+    const revalidateNow = async () => {
       if (checking) return
       checking = true
       try {
-        const status = await window.api.activation.status()
-        const shouldCheck = navigator.onLine && (
-          force
-            ? status.activated || status.leaseExpired || status.reactivationPending
-            : status.leaseExpired && !status.reactivationPending
-        )
-        if (!shouldCheck) {
-          applyStatus(status)
+        if (!navigator.onLine) {
+          applyStatus(await window.api.activation.status())
           return
         }
-        if (status.leaseExpired && !status.activated && !status.reactivationPending) {
-          setActivated(null)
-        }
+        const status = await window.api.activation.status()
         applyStatus(await window.api.activation.revalidate())
       } catch (error) {
         console.error('[activation] Online tekshiruvi bajarilmadi:', error)
@@ -115,43 +102,35 @@ export default function App() {
       }
     }
     const offRequired = window.api.activation.onRequired((status) => {
-      if (
-        isWebApp &&
-        status.leaseExpired &&
-        !status.reactivationPending &&
-        navigator.onLine
-      ) {
-        void revalidateIfDue()
-        return
-      }
       setActivated(false)
     })
     const initializeActivation = async () => {
       try {
         const status = await window.api.activation.status()
-        if (
-          status.activated ||
-          status.reactivationPending ||
-          !status.leaseExpired ||
-          !navigator.onLine
-        ) {
-          applyStatus(status)
-        }
-        await revalidateIfDue(navigator.onLine)
+        applyStatus(status)
+        await revalidateNow()
       } catch (error) {
         console.error('[activation] Mahalliy aktivatsiya holati tekshirilmadi:', error)
       }
     }
-    const onOnline = () => void revalidateIfDue(true)
+    const onOnline = () => void revalidateNow()
+    const onOffline = () => applyStatus({ activated: false, reactivationPending: false })
+    const onVisibilityChange = () => {
+      if (document.visibilityState === 'visible') void revalidateNow()
+    }
     const leaseCheck = window.setInterval(() => {
-      void revalidateIfDue()
-    }, 60_000)
+      void revalidateNow()
+    }, 15_000)
     void initializeActivation()
     window.addEventListener('online', onOnline)
+    window.addEventListener('offline', onOffline)
+    document.addEventListener('visibilitychange', onVisibilityChange)
     return () => {
       off()
       offRequired()
       window.removeEventListener('online', onOnline)
+      window.removeEventListener('offline', onOffline)
+      document.removeEventListener('visibilitychange', onVisibilityChange)
       window.clearInterval(leaseCheck)
     }
   }, [])

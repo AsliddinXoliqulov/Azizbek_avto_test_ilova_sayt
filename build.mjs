@@ -3,7 +3,6 @@ import { build } from 'esbuild'
 import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
-import crypto from 'node:crypto'
 
 const root = path.dirname(fileURLToPath(import.meta.url))
 const dist = path.join(root, 'dist')
@@ -79,9 +78,7 @@ const result = await build({
 // public/ → dist/
 const publicDir = path.join(root, 'public')
 for (const name of fs.readdirSync(publicDir)) {
-  if (name !== 'sw.js') {
-    copyPublicEntry(path.join(publicDir, name), path.join(dist, name))
-  }
+  copyPublicEntry(path.join(publicDir, name), path.join(dist, name))
 }
 
 const outputs = Object.keys(result.metafile.outputs).map((p) => path.relative(dist, path.resolve(root, p)).replaceAll('\\', '/'))
@@ -104,14 +101,6 @@ html = html.replace(/<script type="module" src="[^"]+"><\/script>/, `<script typ
 if (css) html = html.replace('</head>', `    <link rel="stylesheet" href="./${css}" />\n  </head>`)
 fs.writeFileSync(path.join(dist, 'index.html'), html)
 
-// Service worker: yig'ma fayllar ro'yxati va versiya
-const shell = ['./', './index.html', './manifest.webmanifest', './favicon.png', './icon-192.png', './icon-512.png', './apple-touch-icon.png', './share-preview.png', ...outputs.map((f) => './' + f)]
-const version = crypto.createHash('sha1').update(shell.join('|') + fs.readFileSync(path.join(dist, js))).digest('hex').slice(0, 10)
-const sw = fs
-  .readFileSync(path.join(publicDir, 'sw.js'), 'utf8')
-  .replace('__BUILD_VERSION__', version)
-  .replace('__SHELL_FILES__', JSON.stringify([...new Set(shell)]))
-fs.writeFileSync(path.join(dist, 'sw.js'), sw)
 
 const size = directorySize(dist)
-console.log(`\nTayyor: dist/ (${(size / 1024 / 1024).toFixed(1)} MB), versiya ${version}`)
+console.log(`\nTayyor: dist/ (${(size / 1024 / 1024).toFixed(1)} MB)`)

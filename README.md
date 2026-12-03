@@ -78,9 +78,9 @@ Vercel: loyihani ulang, Environment Variables'ga `VITE_SUPABASE_URL` va `VITE_SU
    esa faqat yangi yoki o‘zgargan rasm fayllarini qo‘shadi. Brauzer ularni talab bo‘yicha
    yuklab, Cache Storage’da saqlaydi. GitHub’da bitta rasm fayli 100 MB’dan kichik bo‘lishi
    kerak; yangi rasm versiyalari repoda joy egallashda davom etadi.
-4. **Internetsiz ishlash.** Ilova qobig'i service worker bilan, savollar IndexedDB bilan saqlanadi. Oflayn ijara muddati
-   `src/renderer/src/web/activation.js` dagi `OFFLINE_GRACE_MS` (hozir 8 kun; kompyuter ilovasida sinov uchun 1 soat). Internet qayta ulanganda Supabase tekshiruvi fonda bajariladi; aktivatsiya oynasi kod faol emasligi tasdiqlanganda yoki 8 kunlik muddat tugab tekshiruv imkonsiz bo‘lganda ko‘rsatiladi. Muvaffaqiyatli tekshiruv muddatni yana 8 kunga yangilaydi.
-   Kod muddati (`activation_expires_at`) bundan qat'i nazar har doim tekshiriladi.
+4. **Faqat online ishlash.** Sayt PWA sifatida o‘rnatilmaydi va service worker ishlatilmaydi. Offline holatda
+   aktivatsiya bekor qilinadi; har 15 sekundda va sahifa qayta faol bo‘lganda Supabase orqali serverda aktivatsiya
+   holati tekshiriladi. Kod muddati (`activation_expires_at`) ham har server tekshiruvida hisobga olinadi.
 5. **Imtihon tarixi.** Kompyuter ilovasidagidek, tugagan imtihonlar har ishga tushganda tozalanadi («bu sessiyada»).
    Doimiy saqlash uchun `src/renderer/src/web/engine.js` da `KEEP_EXAM_HISTORY = true` qiling.
 6. **Ma’lumotlarni yangilash.** Admin savol yoki rasmni o‘zgartirgach, o‘zgarishlar bir joyga
@@ -91,7 +91,7 @@ Vercel: loyihani ulang, Environment Variables'ga `VITE_SUPABASE_URL` va `VITE_SU
 - `src/renderer/src/` — kompyuter ilovasidan ko'chirilgan sahifalar va CSS (o'zgarmagan) + `styles/mobile.css` (telefon moslashuvi).
 - `src/renderer/src/web/` — brauzer qatlami: `api.js` (`window.api`), `engine.js` (SQLite mantig'ining JS ko'chirmasi),
   `sync.js`, `images.js` (rasmlarni talab bo'yicha keshga olish), `activation.js`, `db.js` (IndexedDB), `supabase.js`.
-- `public/` — `manifest.webmanifest`, `sw.js`, ikonkalar, bazaviy snapshot va incremental delta’lar.
+- `public/` — ikonkalar, bazaviy snapshot va incremental delta’lar. PWA manifest va service worker yo‘q.
 
 ## Cheklovlar
 
