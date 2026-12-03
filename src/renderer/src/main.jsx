@@ -12,6 +12,34 @@ import './styles/app.css'
 
 document.documentElement.classList.add('web-app')
 
+// PWA/APK o'rnatmalari saytning faollashtirilgan APK versiyasi deb hisoblanmasligi uchun bloklanadi.
+const standaloneMode =
+  window.matchMedia?.('(display-mode: standalone)').matches ||
+  window.matchMedia?.('(display-mode: fullscreen)').matches ||
+  window.matchMedia?.('(display-mode: minimal-ui)').matches ||
+  window.navigator.standalone === true
+
+if (standaloneMode) {
+  document.documentElement.classList.add('standalone-app-blocked')
+  document.body.innerHTML = `
+    <main style="min-height:100vh;display:grid;place-items:center;padding:24px;
+      box-sizing:border-box;background:#07152b;color:#fff;font-family:system-ui,sans-serif;text-align:center">
+      <div style="max-width:420px">
+        <strong style="display:block;font-size:22px;margin-bottom:12px">Bu ilova faqat sayt orqali ishlaydi</strong>
+        <p style="margin:0 0 18px;line-height:1.6">
+          O'rnatilgan PWA/APK versiyasi ishlatilmaydi. Brauzer orqali saytni oching.
+        </p>
+        <button type="button" id="close-blocked-app"
+          style="border:0;border-radius:10px;padding:12px 18px;background:#2563eb;color:#fff;font-weight:700">
+          O'rnatilgan ilovani yopish
+        </button>
+      </div>
+    </main>
+  `
+  document.getElementById('close-blocked-app')?.addEventListener('click', () => window.close())
+  throw new Error('PWA_APK_DISABLED')
+}
+
 // Eski PWA o'rnatmalari uchun bir martalik tozalovchi service worker.
 // Cleanup worker o'zini o'chirib, PDD keshlari va eski worker'ni tozalaydi.
 if ('serviceWorker' in navigator && import.meta.env.PROD) {
