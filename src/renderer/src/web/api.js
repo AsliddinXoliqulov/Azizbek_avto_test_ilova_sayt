@@ -24,7 +24,12 @@ async function ready() {
 function guarded(fn) {
   return async (...args) => {
     await ready()
-    const status = activation.status()
+    if (!navigator.onLine) {
+      emit('required', activation.status())
+      throw new Error('DEVICE_NOT_ACTIVATED')
+    }
+    const status = await activation.revalidate()
+    emit('changed', status)
     if (!status.activated) {
       emit('required', status)
       throw new Error('DEVICE_NOT_ACTIVATED')

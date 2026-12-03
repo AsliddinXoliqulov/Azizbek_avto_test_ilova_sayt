@@ -89,10 +89,9 @@ export default function App() {
       checking = true
       try {
         if (!navigator.onLine) {
-          applyStatus(await window.api.activation.status())
+          applyStatus({ activated: false, reactivationPending: true })
           return
         }
-        const status = await window.api.activation.status()
         applyStatus(await window.api.activation.revalidate())
       } catch (error) {
         console.error('[activation] Online tekshiruvi bajarilmadi:', error)
@@ -106,8 +105,7 @@ export default function App() {
     })
     const initializeActivation = async () => {
       try {
-        const status = await window.api.activation.status()
-        applyStatus(status)
+        setActivated(null)
         await revalidateNow()
       } catch (error) {
         console.error('[activation] Mahalliy aktivatsiya holati tekshirilmadi:', error)
@@ -120,7 +118,7 @@ export default function App() {
     }
     const leaseCheck = window.setInterval(() => {
       void revalidateNow()
-    }, 15_000)
+    }, 5_000)
     void initializeActivation()
     window.addEventListener('online', onOnline)
     window.addEventListener('offline', onOffline)
