@@ -16,7 +16,17 @@ const MESSAGES = {
   NETWORK: 'Internetga ulanib bo‘lmadi. Internetni tekshirib qayta urining.',
 }
 
+const ACTIVATION_SESSION_KEY = 'pdd_web_activation_session'
+
 let deviceIdPromise
+
+function hasActivationSession() {
+  return sessionStorage.getItem(ACTIVATION_SESSION_KEY) === '1'
+}
+
+function clearActivationSession() {
+  sessionStorage.removeItem(ACTIVATION_SESSION_KEY)
+}
 
 export function deviceId() {
   if (!deviceIdPromise) {
@@ -52,7 +62,7 @@ export function status() {
     metaGet('activated') === '1' && metaGet('activation_platform') === 'website'
   if (metaGet('activated') === '1' && !locallyActivated) metaSet('activated', '0')
   const online = typeof navigator !== 'undefined' && navigator.onLine
-  const leaseValid = locallyActivated && online
+  const leaseValid = locallyActivated && online && hasActivationSession()
   if (locallyActivated && !leaseValid) metaSet('activated', '0')
   return {
     activated: leaseValid,
@@ -69,10 +79,14 @@ export async function requireReactivation() {
 }
 
 export async function logout() {
+  clearActivationSession()
   await metaSet('activated', '0')
   await metaSet('activation_recheck_required', '0')
   await metaSet('activation_code', '')
   await metaSet('activated_at', '')
+  await metaSet('activation_expires_at', '')
+  await metaSet('last_online_check_at', '')
+  await metaSet('last_seen_wallclock_at', '')
   return status()
 }
 
@@ -128,6 +142,7 @@ export async function activate(code) {
     await metaSet('last_seen_wallclock_at', now)
     await metaSet('activation_recheck_required', '0')
     await metaSet('activation_code', code)
+    sessionStorage.setItem(ACTIVATION_SESSION_KEY, '1')
     return { ok: true, ...status() }
   } catch (error) {
     console.error('[activation] Kodni faollashtirishda xatolik:', error)
@@ -142,6 +157,11 @@ export async function activate(code) {
 
 export async function retryDeviceActivation(enteredCode = '') {
   try {
+    const code = enteredCode.trim()
+    if (!hasActivationSession()) {
+      if (code) return activate(code)
+      return { ok: false, error: 'NO_SAVED_CODE' }
+    }
     const { data, error } = await supabase.rpc('check_web_device_activation', {
       p_device_id: await deviceId(),
     })
@@ -150,7 +170,7 @@ export async function retryDeviceActivation(enteredCode = '') {
       return { ok: false, message: MESSAGES.NETWORK }
     }
     if (data?.active !== true) {
-      const savedCode = enteredCode.trim() || metaGet('activation_code')
+      const savedCode = code || metaGet('activation_code')
       if (savedCode) return activate(savedCode)
       return {
         ok: false,
@@ -181,6 +201,16 @@ export async function retryDeviceActivation(enteredCode = '') {
 
 export async function revalidate() {
   try {
+    if (!hasActivationSession()) {
+      await metaSet('activated', '0')
+      await metaSet('activation_code', '')
+      await metaSet('activated_at', '')
+      await metaSet('activation_expires_at', '')
+      await metaSet('last_online_check_at', '')
+      await metaSet('last_seen_wallclock_at', '')
+      await metaSet('activation_recheck_required', '1')
+      return status()
+    }
     const { data, error } = await supabase.rpc('check_web_device_activation', { p_device_id: await deviceId() })
     if (error || typeof navigator === 'undefined' || !navigator.onLine) {
       await metaSet('activated', '0')
