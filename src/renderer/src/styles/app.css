@@ -1139,6 +1139,43 @@ html.web-app #root {
   .activation-actions:not(.has-retry) .btn {
     width: 100%;
   }
+  .activation-toast {
+    position: fixed;
+    z-index: 10000;
+    top: max(16px, env(safe-area-inset-top));
+    left: 50%;
+    width: min(460px, calc(100vw - 32px));
+    transform: translateX(-50%);
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 14px;
+    padding: 14px 16px;
+    border: 1px solid var(--stroke-strong);
+    border-radius: 14px;
+    background: var(--surface);
+    color: var(--text);
+    box-shadow: var(--shadow);
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.45;
+  }
+  .activation-toast.error {
+    border-color: color-mix(in srgb, var(--bad) 55%, transparent);
+  }
+  .activation-toast.info {
+    border-color: color-mix(in srgb, var(--accent) 55%, transparent);
+  }
+  .activation-toast button {
+    flex: 0 0 auto;
+    border: 0;
+    padding: 0 2px;
+    background: transparent;
+    color: var(--text-dim);
+    font-size: 22px;
+    line-height: 1;
+    cursor: pointer;
+  }
 }
 html.web-app .brand-logo-light {
   display: none !important;

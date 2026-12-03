@@ -250,6 +250,7 @@ const translations = {
     noNumericQuestions: 'Raqam yoki o‘lchovlarga oid savollar topilmadi.',
     activationTitle: 'Saytga kirish',
     activationHint: 'Saytga kirish uchun admin bergan 6 xonali kodni kiriting.',
+    activationCodeRequired: 'Kirish kodini kiriting.',
     syncActivationRequired:
       'Kirish uchun kodingizni kiriting. Kod bekor qilingan yoki muddati tugagan bo‘lsa, admin bilan bog‘laning.',
     activationInactiveHint:
@@ -503,6 +504,7 @@ const translations = {
     noNumericQuestions: 'Рақам ёки ўлчовларга оид саволлар топилмади.',
     activationTitle: 'Сайтга кириш',
     activationHint: 'Сайтга кириш учун админ берган 6 хонали кодни киритинг.',
+    activationCodeRequired: 'Кириш кодини киритинг.',
     syncActivationRequired:
       'Кириш учун кодингизни киритинг. Код бекор қилинган ёки муддати тугаган бўлса, админ билан боғланинг.',
     activationInactiveHint:
@@ -755,6 +757,7 @@ const translations = {
     noNumericQuestions: 'Вопросы с числами или единицами измерения не найдены.',
     activationTitle: 'Вход на сайт',
     activationHint: 'Введите 6-значный код для входа на сайт.',
+    activationCodeRequired: 'Введите код доступа.',
     syncActivationRequired:
       'Введите код для входа. Если код отозван или срок его действия истёк, обратитесь к администратору.',
     activationInactiveHint: 'Для входа на сайт введите действующий код.',
