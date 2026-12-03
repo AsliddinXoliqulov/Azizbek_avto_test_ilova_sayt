@@ -184,11 +184,15 @@ export async function revalidate() {
     const { data, error } = await supabase.rpc('check_web_device_activation', { p_device_id: await deviceId() })
     if (error || typeof navigator === 'undefined' || !navigator.onLine) {
       await metaSet('activated', '0')
+      await metaSet('activation_code', '')
+      await metaSet('activated_at', '')
       await metaSet('activation_recheck_required', '1')
       return status()
     }
     if (data?.active !== true) {
       await metaSet('activated', '0')
+      await metaSet('activation_code', '')
+      await metaSet('activated_at', '')
       await metaSet('activation_recheck_required', '1')
       return status()
     }
@@ -203,6 +207,8 @@ export async function revalidate() {
     return status()
   } catch {
     await metaSet('activated', '0')
+    await metaSet('activation_code', '')
+    await metaSet('activated_at', '')
     await metaSet('activation_recheck_required', '1')
     return status()
   }
