@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "version": "1b444692d9248a0dea2e0c2a29e5dd42e3ae443c018bd0563720ecf8d345bc52",
+  "version": "fa354eb3d911605232b5655d9644d74da2cd516d1a62d2f98069452c53530425",
   "baseline": {
     "version": "9f0f9837129fe1904cb82f21cb9381989d1cc851dc992663a1bfd441d072b2f7",
     "snapshot": "snapshots/9f0f9837129fe1904cb82f21cb9381989d1cc851dc992663a1bfd441d072b2f7.json"
@@ -23,6 +23,12 @@
       "version": "1b444692d9248a0dea2e0c2a29e5dd42e3ae443c018bd0563720ecf8d345bc52",
       "path": "deltas/0c529375dfd5fedf6c3f4aeb56c36c9c70a1c75ca72754486895b1385e3c49ff.json",
       "sha256": "0c529375dfd5fedf6c3f4aeb56c36c9c70a1c75ca72754486895b1385e3c49ff"
+    },
+    {
+      "fromVersion": "1b444692d9248a0dea2e0c2a29e5dd42e3ae443c018bd0563720ecf8d345bc52",
+      "version": "fa354eb3d911605232b5655d9644d74da2cd516d1a62d2f98069452c53530425",
+      "path": "deltas/1e61f10b0e7c08e91e7b54123a4ec0aa40f8de370460f6803e7710eeee6b8d6e.json",
+      "sha256": "1e61f10b0e7c08e91e7b54123a4ec0aa40f8de370460f6803e7710eeee6b8d6e"
     }
   ],
   "imageAssets": [
@@ -4643,5 +4649,5 @@
       "bytes": 326942
     }
   ],
-  "publishedAt": "2026-11-30T04:55:39.519Z"
+  "publishedAt": "2026-12-05T09:41:38.353Z"
 }
